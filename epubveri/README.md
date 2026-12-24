@@ -56,7 +56,7 @@ release of each plugin here. If that is newer than the plugin you have, a
 window opens once Sigil has shown the results, at most once a day: **Download** opens the
 release page in your browser, **Ignore this version** stops asking about that
 release (a later one is offered again), and **Not now** asks again tomorrow.
-The summary line also ends with *"epubveri for Sigil 0.3.7 is available"* and
+The summary line also ends with *"epubveri for Sigil 0.3.8 is available"* and
 the release page's address on every run, until you install it or ignore that
 release. No window opens while an Automate list is running, since it would
 stop the list, nor when Sigil's Python has no Qt (some Linux setups); the
@@ -198,7 +198,7 @@ connection, so a misread must not use it; here the switch hides findings, so a
 misread must not hide them.
 
 **The summary is the first line of the results**, on a clean book too:
-`epubveri 0.47.0 (plugin 0.3.7) — VALID (0 error(s), 0 warning(s))`.
+`epubveri 0.47.0 (plugin 0.3.8) — VALID (0 error(s), 0 warning(s))`.
 
 **The one exception is a clean book in an Automate list.** A validation
 result is how Sigil is told the book has a problem, so an Automate list stops

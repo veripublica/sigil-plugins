@@ -8,7 +8,7 @@ on the book you have open, without leaving the editor.
 
 | Plugin | What it does | Latest | Download |
 |---|---|---|---|
-| epubveri for Sigil | Checks the book against the EPUB specification and lists what it finds in Sigil's validation panel | [0.3.7](https://github.com/veripublica/sigil-plugins/releases/tag/epubveri-v0.3.7) | [epubveri_sigil_v0.3.7.zip](https://github.com/veripublica/sigil-plugins/releases/download/epubveri-v0.3.7/epubveri_sigil_v0.3.7.zip) |
+| epubveri for Sigil | Checks the book against the EPUB specification and lists what it finds in Sigil's validation panel | [0.3.8](https://github.com/veripublica/sigil-plugins/releases/tag/epubveri-v0.3.8) | [epubveri_sigil_v0.3.8.zip](https://github.com/veripublica/sigil-plugins/releases/download/epubveri-v0.3.8/epubveri_sigil_v0.3.8.zip) |
 | kepubverto for Sigil | Saves a copy of the book as a KEPUB for Kobo readers | [0.2.0](https://github.com/veripublica/sigil-plugins/releases/tag/kepubverto-v0.2.0) | [kepubverto_sigil_v0.2.0.zip](https://github.com/veripublica/sigil-plugins/releases/download/kepubverto-v0.2.0/kepubverto_sigil_v0.2.0.zip) |
 | epubsana for Sigil | Repairs the book with the fixes you choose, checked before Sigil takes them | [0.2.0](https://github.com/veripublica/sigil-plugins/releases/tag/epubsana-v0.2.0) | [epubsana_sigil_v0.2.0.zip](https://github.com/veripublica/sigil-plugins/releases/download/epubsana-v0.2.0/epubsana_sigil_v0.2.0.zip) |
 
