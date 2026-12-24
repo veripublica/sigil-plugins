@@ -151,6 +151,10 @@ class LauncherTests(unittest.TestCase):
         self.assertNotIn("&nbsp;", ch2)
         self.assertIn("Left to right", ch2)
         self.assertIn("Applied 1 fix(es)", run.xml)
+        # The entity was fatal, so ch2's own defects (such as `dir="LTR"`)
+        # only come up in the plan made after the repair.
+        self.assertRegex(run.xml, r"uncovered \d+ more fix\(es\)")
+        self.assertIn("Run the plugin again", run.xml)
 
     def test_a_book_without_a_safe_fix_is_left_alone(self):
         files = dict(_fixture().FILES)
@@ -161,6 +165,17 @@ class LauncherTests(unittest.TestCase):
         run = run_in_sigil(files)
         self.assertEqual(run.result, "success", run.xml[:3000])
         self.assertEqual(run.modified, [])
+
+    def test_a_repair_that_uncovers_nothing_does_not_ask_for_another_run(self):
+        files = dict(_fixture().FILES)
+        # ch2 parses from the start, so everything is in the first plan. The
+        # OPF and NCX fixes are not applied and must not count as news.
+        files["OEBPS/Text/ch2.xhtml"] = files["OEBPS/Text/ch2.xhtml"].replace(
+            "&nbsp;", " ")
+        run = run_in_sigil(files)
+        self.assertEqual(run.result, "success", run.xml[:3000])
+        self.assertIn("Applied 1 fix(es)", run.xml)
+        self.assertNotIn("Run the plugin again", run.xml)
 
 
 if __name__ == "__main__":

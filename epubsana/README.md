@@ -47,7 +47,9 @@ When you choose **Apply**, three things happen:
 changes**, and the window says why. A repair is taken whole or not at all.
 
 A second window then gives the errors and fatal errors before and after, and
-lists the fixes that were applied or taken back.
+lists the fixes that were applied or taken back. If the repair uncovered more
+that epubsana can fix, it says so: run the plugin again to see them. This
+happens when a fatal error kept epubsana from reading a file.
 
 **The repaired book is not saved.** Save it in Sigil to keep the changes, or
 close it without saving to drop them. Taking a Checkpoint before you run the

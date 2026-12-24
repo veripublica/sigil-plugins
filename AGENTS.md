@@ -354,6 +354,10 @@ and the repair is written into Sigil whole, or not at all.
    `<changes/>` and no OPF, so Sigil takes nothing from the run.
 7. Report: the counts before and after, the applied and reverted fixes, and
    the files written. The book is left unsaved in Sigil.
+   - A fatal error hides the fixes behind it, so step 6's `--dry-run` can
+     propose fixes the first plan did not. `_uncovered()` counts those (by fix
+     id and files, without the ones left unticked or reverted), and the report
+     says to run the plugin again.
 
 ### Facts about Sigil this rests on
 
@@ -391,7 +395,7 @@ epubsana/
 EPUBSANA_BINARY=/path/to/epubsana python3 -m unittest discover -s epubsana/tests
 ```
 
-33 tests at 0.2.0. Without Sigil, the `Opf_Parser` and launcher tests skip;
+39 tests at 0.2.1. Without Sigil, the `Opf_Parser` and launcher tests skip;
 without a binary, the tests that run epubsana skip. The windows can only be
 judged in Sigil.
 

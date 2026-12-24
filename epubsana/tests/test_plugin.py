@@ -307,6 +307,43 @@ class WritebackTests(unittest.TestCase):
         self.assertEqual(len(problems), 2, problems)
 
 
+class UncoveredTests(unittest.TestCase):
+    """Which fixes of the second plan are news to the user."""
+
+    def fixes(self, *specs):
+        return envelope([item(i + 1, fix_id, "auto_safe", paths=(path,))
+                         for i, (fix_id, path) in enumerate(specs)]).fixes
+
+    def ids(self, offered, applied, again):
+        return [(f.fix_id, f.paths[0]) for f in plugin._uncovered(
+            self.fixes(*offered), self.fixes(*applied), self.fixes(*again))]
+
+    def test_a_fix_left_unticked_is_not_news(self):
+        a, b = ("fix.a", "1.xhtml"), ("fix.b", "1.xhtml")
+        self.assertEqual(self.ids([a, b], [a], [b]), [])
+
+    def test_the_same_fix_in_another_file_is(self):
+        a, t1, t2 = (("fix.entity", "2.xhtml"), ("fix.title", "1.xhtml"),
+                     ("fix.title", "2.xhtml"))
+        self.assertEqual(self.ids([a, t1], [a], [t1, t2]), [t2])
+
+    def test_a_second_one_in_the_same_file_is(self):
+        a, t = ("fix.entity", "2.xhtml"), ("fix.title", "2.xhtml")
+        self.assertEqual(self.ids([a, t], [a], [t, t]), [t])
+
+    def test_a_fix_that_now_covers_fewer_files_is_not_news(self):
+        def one(*paths):
+            return envelope([item(1, "fix.a", "auto_safe", paths=paths)]).fixes
+        two = one("1.xhtml", "2.xhtml")
+        self.assertEqual(plugin._uncovered(two, [], one("2.xhtml")), [])
+        self.assertEqual(len(plugin._uncovered(
+            two, [], one("1.xhtml", "2.xhtml", "3.xhtml"))), 1)
+
+    def test_an_applied_fix_offered_again_is(self):
+        a = ("fix.a", "1.xhtml")
+        self.assertEqual(self.ids([a], [a], [a]), [a])
+
+
 class RunTests(unittest.TestCase):
     """`run` with the repair and the windows replaced."""
 

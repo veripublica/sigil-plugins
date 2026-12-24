@@ -38,6 +38,7 @@ import shutil
 import sys
 import tempfile
 import zipfile
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -358,6 +359,31 @@ def split_plan(envelope):
     return offered, unavailable
 
 
+def _uncovered(offered, applied, again):
+    """The fixes in `again`, the plan for the repaired book, that the first
+    plan did not offer.
+
+    A fatal error keeps epubsana from reading a file, so the fixes behind it
+    only show once it is repaired: those in that file, and those that need
+    every file read. A fix the user left unticked, or one that was reverted,
+    was offered already and is not news. A fix is known by its id and files,
+    because an earlier repair can change its wording; one fix can cover
+    several files, and still is the same when it now covers fewer.
+    """
+    def key(fix):
+        return fix.fix_id, tuple(fix.paths)
+    known = Counter(map(key, offered)) - Counter(map(key, applied))
+    fresh = []
+    for fix in again:
+        if known[key(fix)] > 0:
+            known[key(fix)] -= 1
+        elif not any(count > 0 and fix_id == fix.fix_id
+                     and set(fix.paths) < set(paths)
+                     for (fix_id, paths), count in known.items()):
+            fresh.append(fix)
+    return fresh
+
+
 def _counts_line(before, after):
     def pair(key, label):
         return "%s %d → %d" % (label, before.get(key, 0), after.get(key, 0))
@@ -449,9 +475,12 @@ def _repair(bk, binary, choose):
 
         back_dir, back_epub = _book_to_epub(bk, workdir, "readback")
         problems = writeback.verify(bk, back_dir, after_dir, parser)
+        more = []
         if not problems:
             try:
-                rechecked = runner.plan(binary, back_epub).counts("before")
+                replanned = runner.plan(binary, back_epub)
+                rechecked = replanned.counts("before")
+                more = _uncovered(offered, applied, split_plan(replanned)[0])
             except EnvelopeError as exc:
                 rechecked = None
                 problems = ["the re-check could not run: %s" % exc]
@@ -470,9 +499,13 @@ def _repair(bk, binary, choose):
                             repaired.counts("after"))
         text += " epubsana %s (plugin %s)." % (repaired.version,
                                               _plugin_version() or "?")
+        if more:
+            text += (" The repair uncovered %d more fix(es) epubsana can "
+                     "make. Run the plugin again to see them." % len(more))
         details = ["applied: %s" % f.message for f in applied]
         details += ["reverted (it made another finding more frequent): %s"
                     % f.message for f in reverted]
+        details += ["uncovered: %s" % f.message for f in more]
         details += ["files changed: %s" % ", ".join(
             sorted(op.what for op in ops))]
         return Outcome(True, title, text, details)
