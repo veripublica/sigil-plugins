@@ -635,6 +635,15 @@ def _update_note(before, after):
     return "updated epubveri"
 
 
+def _note_text(note):
+    """`note` as plain text. An update names the page that says what changed:
+    the plugin fetches epubveri by itself, so this is where a user hears of a new
+    release. A first install, a reinstall and an age note get no address."""
+    if note.startswith("updated "):
+        return "%s; what's new: %s" % (note, bin_mod.RELEASES_PAGE)
+    return note
+
+
 def _build_epub(bk, destdir):
     """Write the book Sigil currently holds to a real `.epub` file.
 
@@ -980,7 +989,7 @@ def run(bk):
         if hidden:
             summary += "; %s hidden by your settings" % ", ".join(hidden)
         if update_note:
-            summary += " [%s]" % update_note
+            summary += " [%s]" % _note_text(update_note)
         if release_note:
             summary += " [%s]" % release_note
         # **The summary goes first, and it is a result unless an Automate

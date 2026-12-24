@@ -35,7 +35,8 @@ verifying at download proves what arrived, not what runs.
 **After that it keeps itself current.** At most once an hour it reads the
 release's `SHA256SUMS.txt` — 842 bytes — and compares one line against the hash
 it stored when it installed. If they differ it fetches the new archive,
-verifies it, and says so in the summary line. There is nothing to click and
+verifies it, and says so in the summary line, with the address of the page
+that lists what changed. There is nothing to click and
 nothing to reinstall.
 
 Comparing checksums rather than version numbers is smaller than asking GitHub's

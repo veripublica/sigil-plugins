@@ -33,6 +33,10 @@ from urllib.request import Request, urlopen
 REPO = "veripublica/epubveri"
 CHECKSUMS_NAME = "SHA256SUMS.txt"
 
+#: Where a user reads what changed: every release's notes, newest first,
+#: so an update that skipped versions is covered too.
+RELEASES_PAGE = "https://github.com/%s/releases" % REPO
+
 #: GitHub serves the newest release's assets from a stable path, so nothing
 #: here needs the API. That matters twice over: the API answers with **31 KB**
 #: of JSON where `SHA256SUMS.txt` is **842 bytes**, and it is rate-limited for

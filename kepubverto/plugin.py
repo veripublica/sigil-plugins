@@ -218,6 +218,15 @@ def _update_note(before, after):
     return "updated kepubverto"
 
 
+def _note_text(note):
+    """`note` as plain text. An update names the page that says what changed:
+    the plugin fetches kepubverto by itself, so this is where a user hears of a new
+    release. A first install, a reinstall and an age note get no address."""
+    if note.startswith("updated "):
+        return "%s; what's new: %s" % (note, bin_mod.RELEASES_PAGE)
+    return note
+
+
 def _check_plugin_release(bk, prefs):
     """Record the newest released version of this plugin. Never raises; a
     failure keeps what was stored."""
@@ -537,7 +546,7 @@ def run(bk):
     hyphens = settings["hyphens"]
     if windows:
         chosen = ui.ask_options(_default_target(bk, prefs), hyphens,
-                                lambda p: _same_file(p, book))
+                                lambda p: _same_file(p, book), note)
         if chosen is None:
             print("%s: cancelled; nothing was written." % _NAME)
             return 0
@@ -560,11 +569,13 @@ def run(bk):
                          % target)
 
     outcome = _convert(bk, binary, target, hyphens, settings["css"])
+    text = outcome.text
     if note:
-        outcome.text += " (%s)" % note
+        outcome.text += " (%s)" % _note_text(note)
     print(outcome.line())
     if windows:
-        ui.show_result(outcome.title, outcome.text, outcome.details,
+        # The options window has already shown the note.
+        ui.show_result(outcome.title, text, outcome.details,
                        os.path.dirname(target) if outcome.ok else None)
     _offer_plugin_release(bk)
     return 0 if outcome.ok else -1

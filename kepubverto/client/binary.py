@@ -41,6 +41,10 @@ from urllib.request import Request, urlopen
 REPO = "veripublica/kepubverto"
 CHECKSUMS_NAME = "SHA256SUMS.txt"
 
+#: Where a user reads what changed: every release's notes, newest first,
+#: so an update that skipped versions is covered too.
+RELEASES_PAGE = "https://github.com/%s/releases" % REPO
+
 #: GitHub serves the newest release's assets from a stable path, so nothing
 #: here needs the API, which is rate-limited for unauthenticated callers where
 #: a release download is not.

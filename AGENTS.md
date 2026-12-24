@@ -85,7 +85,11 @@ the contract, not epubveri's current output.
 - **Update check:** At most once an hour, with a 5 s timeout, the plugin
   fetches `SHA256SUMS.txt` (842 bytes) and compares the asset's line with
   the stored hash. If they differ, it downloads and verifies the new archive,
-  and the summary says so.
+  and the summary says so once, on that run: `[updated epubveri A to B;
+  what's new: <address>]`. The address is `RELEASES_PAGE` in
+  `client/binary.py`, `https://github.com/veripublica/epubveri/releases`:
+  every release's notes, newest first, so an update that skipped versions is
+  covered. A first install or a reinstall gets no address.
 - **Nothing here may stop a validation.** A failed check keeps the existing
   binary and records the attempt.
 - **Stale notice:** After 30 days without a successful check, the summary adds
@@ -221,6 +225,8 @@ never changes the book in Sigil, and never writes over the book's own file
    - The default is `<last folder or the book's folder>/<book stem>.kepub.epub`.
    - Choosing the open book's file is refused; an existing file is replaced
      only after a yes.
+   - After an automatic update, the window says "updated kepubverto A to B —
+     what's new", linking to kepubverto's releases page.
    - In an Automate list (`bk.using_automate()`), or when no Qt binding is
      importable, there is no window. The target is
      `<book folder>/<book stem>.kepub.epub`, and the step fails (prints the
@@ -315,7 +321,10 @@ and the repair is written into Sigil whole, or not at all.
 3. The choice:
    - `client/ui.py` ticks `auto_safe` and leaves `confirm_needed` unticked;
    - in an Automate list (`bk.using_automate()`), or without Qt, the
-     `auto_safe` fixes are chosen with no window.
+     `auto_safe` fixes are chosen with no window;
+   - after an automatic update, the window says "updated epubsana A to B —
+     what's new", linking to epubsana's releases page. With nothing to
+     choose, the result window says it.
 4. Apply exactly the chosen fixes. epubsana re-validates and reverts a fix
    that raised any `(id, rule)` count.
 

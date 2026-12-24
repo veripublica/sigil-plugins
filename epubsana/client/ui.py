@@ -11,7 +11,10 @@ the plugin behaves as in an Automate list: the `auto_safe` fixes only, no
 window, the outcome printed.
 """
 
+from html import escape
+
 from . import release_dialog as _rd
+from .binary import RELEASES_PAGE
 
 TIER_LABEL = {"auto_safe": "safe", "confirm_needed": "check"}
 
@@ -41,12 +44,33 @@ def _exec(window):
     return run()
 
 
-def ask_fixes(offered, unavailable, counts):
+def note_html(note):
+    """What the install said, as rich text for a label.
+
+    An update links to epubsana's release notes. The plugin updates epubsana by
+    itself, so without the link a user would never hear what changed.
+    """
+    text = escape(note)
+    if note.startswith("updated "):
+        text += ' \u2014 <a href="%s">what\u2019s new</a>' % RELEASES_PAGE
+    return text
+
+
+def _add_note(QtCore, QtWidgets, layout, note):
+    label = QtWidgets.QLabel(note_html(note))
+    label.setTextFormat(_rd._enum(QtCore.Qt, "TextFormat", "RichText"))
+    label.setOpenExternalLinks(True)
+    label.setWordWrap(True)
+    layout.addWidget(label)
+
+
+def ask_fixes(offered, unavailable, counts, install_note=None):
     """Let the user choose which fixes to apply.
 
     `offered` is a list of `Fix`; `unavailable` a list of `(Fix, reason)`,
     shown but not selectable; `counts` the book's findings before, as
-    `Envelope.counts("before")`. Returns the chosen fixes' `index` values, or
+    `Envelope.counts("before")`; `install_note` what the install said before
+    this run, or None. Returns the chosen fixes' `index` values, or
     None when the user cancelled.
     """
     QtCore, QtGui, QtWidgets = _rd._qt()
@@ -79,6 +103,9 @@ def ask_fixes(offered, unavailable, counts):
         "or go back.")
     note.setWordWrap(True)
     layout.addWidget(note)
+
+    if install_note:
+        _add_note(QtCore, W, layout, install_note)
 
     tree = W.QTreeWidget()
     tree.setHeaderLabels(["Fix", "Kind", "Files"])
@@ -145,8 +172,9 @@ def ask_fixes(offered, unavailable, counts):
     return chosen() if accepted else None
 
 
-def show_result(title, text, details, ok):
-    """Say what the repair did; `details` is one line each."""
+def show_result(title, text, details, ok, note=None):
+    """Say what the repair did; `details` is one line each, and `note` what
+    the install said, when no window has shown it yet."""
     QtCore, QtGui, QtWidgets = _rd._qt()
     _app(QtWidgets)
     box_cls = QtWidgets.QMessageBox
@@ -154,6 +182,10 @@ def show_result(title, text, details, ok):
     box.setWindowTitle("epubsana for Sigil")
     box.setIcon(_rd._enum(box_cls, "Icon", "Information" if ok else "Warning"))
     box.setText(title)
+    if note:
+        # Rich text only with a note, so a message is otherwise never
+        # read as markup.
+        text = "%s<br><br>%s" % (escape(text), note_html(note))
     box.setInformativeText(text)
     if details:
         box.setDetailedText("\n".join(details))

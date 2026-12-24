@@ -3,6 +3,12 @@
 This plugin is versioned independently of the calibre plugin and of epubveri
 itself. The version Sigil shows comes from `plugin.xml`.
 
+## [Unreleased]
+
+- **When the plugin updates epubveri, it says where to read what changed.**
+  The summary line then ends with "updated epubveri A to B; what's new:" and
+  the address of epubveri's release notes.
+
 ## [0.3.6] — 2026-11-19
 
 - **The summary line is the first row of the results**, where you look, and

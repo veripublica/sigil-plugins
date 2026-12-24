@@ -357,11 +357,39 @@ class RunTests(unittest.TestCase):
         self.assertEqual(self.choose, [1])
 
     def test_the_window_decides_otherwise(self):
-        ui.ask_fixes = lambda offered, unavailable, counts: [2]
+        ui.ask_fixes = lambda *a: [2]
         code, _out = self.quietly(RecordingBk())
         self.assertEqual(code, 0)
         self.assertEqual(self.choose, [2])
         self.assertEqual(len(self.shown), 1)
+
+    def test_only_an_update_links_to_what_changed(self):
+        html = ui.note_html("updated epubsana 0.1.0 to 0.2.0")
+        self.assertIn("updated epubsana 0.1.0 to 0.2.0", html)
+        self.assertIn(
+            'href="https://github.com/veripublica/epubsana/releases"', html)
+        for quiet in ("installed epubsana", "reinstalled epubsana 0.2.0"):
+            self.assertEqual(ui.note_html(quiet), quiet)
+            self.assertEqual(plugin._note_text(quiet), quiet)
+        self.assertIn("&lt;b&gt;", ui.note_html("a copy <b> old"))
+
+    def test_an_update_is_said_once(self):
+        note = "updated epubsana 0.1.0 to 0.2.0"
+        plugin._ensure_binary = lambda bk, a: ("/bin/epubsana", note)
+        asked = []
+        ui.ask_fixes = lambda *a: asked.append(a) or [1]
+        _code, out = self.quietly(RecordingBk())
+        self.assertEqual(asked[0][3], note)
+        self.assertIsNone(self.shown[0][4], "said in both windows")
+        self.assertIn("what's new: https://github.com/veripublica/epubsana/"
+                      "releases", out)
+
+        # Nothing to choose: the result window is the only one.
+        plugin._repair = lambda bk, b, c: plugin.Outcome(
+            True, "Nothing to repair.", "none")
+        self.quietly(RecordingBk())
+        self.assertEqual(self.shown[1][1], "none")
+        self.assertEqual(self.shown[1][4], note)
 
     def test_cancel_is_not_a_failure(self):
         ui.ask_fixes = lambda *a: None

@@ -71,7 +71,8 @@ With `false`, nothing is ever requested over the network.
 
 At most once an hour the plugin compares the epubsana release's
 `SHA256SUMS.txt` with what it installed, and fetches and verifies a newer
-binary when there is one. It also reads this repository's `latest.json`. When
+binary when there is one. The window then says which version you had and which
+you have now, with a **what's new** link to the release notes. It also reads this repository's `latest.json`. When
 a newer version of the plugin is out, a window says so once Sigil has
 finished, at most once a day, with **Download**, **Ignore this version** and
 **Not now**. The plugin never installs a new version of itself.

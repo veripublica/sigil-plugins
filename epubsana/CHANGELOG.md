@@ -3,6 +3,12 @@
 This plugin is versioned independently of epubsana and of the other plugins
 in this repository. The version Sigil shows comes from `plugin.xml`.
 
+## [Unreleased]
+
+- **When the plugin updates epubsana, it links to what changed.** The window
+  says "updated epubsana A to B — what's new", and the link opens epubsana's
+  release notes.
+
 ## [0.1.0] — 2026-11-19
 
 - First release. An edit plugin: epubsana repairs the book open in Sigil, with

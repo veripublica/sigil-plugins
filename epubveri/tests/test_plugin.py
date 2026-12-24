@@ -1354,6 +1354,21 @@ class PluginReleaseRunTests(unittest.TestCase):
         (plugin._binary_path, release_dialog.launch,
          release_dialog.available) = self._orig
 
+    def test_an_update_names_the_page_that_says_what_changed(self):
+        orig = plugin._ensure_binary
+        try:
+            for note, linked in (("updated epubveri 0.13.3 to 0.14.0", True),
+                                 ("installed epubveri", False)):
+                plugin._ensure_binary = lambda bk: (_binary(), note)
+                bk = FakeBk()
+                _code, texts, out = run_capturing(bk)
+                summary = summary_of(texts, out)
+                self.assertIn("[" + note, summary)
+                self.assertEqual("what's new: https://github.com/veripublica/"
+                                 "epubveri/releases]" in summary, linked)
+        finally:
+            plugin._ensure_binary = orig
+
     def test_the_window_is_started_after_the_report(self):
         bk = FakeBk({"latest_plugin_version": "99.0.0"})
         seen = []

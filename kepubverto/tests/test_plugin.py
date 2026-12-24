@@ -141,8 +141,9 @@ class _Windows(object):
                       plugin._binary_path, release_dialog.launch,
                       release_dialog.available)
 
-        def ask_options(default, hyphens, same_as_book):
+        def ask_options(default, hyphens, same_as_book, note=None):
             self.asked.append((default, hyphens, same_as_book))
+            self.note = note
             return self.answer
         ui.ask_options = ask_options
         ui.show_result = lambda *a: self.shown.append(a)
@@ -228,6 +229,37 @@ class TargetTests(_Windows, unittest.TestCase):
         self.assertEqual(plugin._default_target(bk, bk.prefs),
                          os.path.join(os.path.expanduser("~"),
                                       "book.kepub.epub"))
+
+
+class UpdateNoteTests(_Windows, unittest.TestCase):
+    def test_only_an_update_links_to_what_changed(self):
+        html = ui.note_html("updated kepubverto 0.1.0 to 0.2.0")
+        self.assertIn("updated kepubverto 0.1.0 to 0.2.0", html)
+        self.assertIn(
+            'href="https://github.com/veripublica/kepubverto/releases"', html)
+        for quiet in ("installed kepubverto", "reinstalled kepubverto 0.2.0"):
+            self.assertEqual(ui.note_html(quiet), quiet)
+            self.assertEqual(plugin._note_text(quiet), quiet)
+        self.assertIn("&lt;b&gt;", ui.note_html("a copy <b> old"))
+
+    def test_an_update_is_shown_with_the_options_and_printed(self):
+        note = "updated kepubverto 0.1.0 to 0.2.0"
+        orig = plugin._ensure_binary, plugin._too_old, plugin._convert
+        plugin._ensure_binary = lambda bk, allowed: ("/bin/kepubverto", note)
+        plugin._too_old = lambda path: None
+        plugin._convert = lambda *a: plugin.Outcome(True, "Converted.", "ok")
+        self.answer = (os.path.join(self.tmp, "out.kepub.epub"), "book")
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                plugin.run(FakeBk(self.book))
+        finally:
+            (plugin._ensure_binary, plugin._too_old,
+             plugin._convert) = orig
+        self.assertEqual(self.note, note)
+        self.assertEqual(self.shown[0][1], "ok", "said in both windows")
+        self.assertIn("what's new: https://github.com/veripublica/kepubverto/"
+                      "releases", out.getvalue())
 
 
 class AutomateTests(_Windows, unittest.TestCase):

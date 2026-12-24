@@ -201,6 +201,15 @@ def _update_note(before, after):
     return "updated epubsana"
 
 
+def _note_text(note):
+    """`note` as plain text. An update names the page that says what changed:
+    the plugin fetches epubsana by itself, so this is where a user hears of a new
+    release. A first install, a reinstall and an age note get no address."""
+    if note.startswith("updated "):
+        return "%s; what's new: %s" % (note, bin_mod.RELEASES_PAGE)
+    return note
+
+
 def _check_plugin_release(bk, prefs):
     try:
         latest = plugin_release.latest_version(timeout=_CHECK_TIMEOUT)
@@ -496,20 +505,26 @@ def run(bk):
             ui.show_result("Nothing was changed.", message, (), False)
         return _fail(message)
 
+    asked = []
     if windows:
-        choose = ui.ask_fixes
+        def choose(offered, unavailable, counts):
+            asked.append(True)
+            return ui.ask_fixes(offered, unavailable, counts, note)
     else:
         def choose(offered, _unavailable, _counts):
             # An Automate list, or no Qt: the safe fixes, unasked.
             return [f.index for f in offered if f.auto_safe]
 
     outcome = _repair(bk, binary, choose)
+    text = outcome.text
     if note:
-        outcome.text += " (%s)" % note
+        outcome.text += " (%s)" % _note_text(note)
     print(outcome.line())
     if windows:
-        ui.show_result(outcome.title, outcome.text, outcome.details,
-                       outcome.ok)
+        # The note is said once: in the choice window, or here when nothing
+        # was there to choose.
+        ui.show_result(outcome.title, text, outcome.details, outcome.ok,
+                       None if asked else note)
     _offer_plugin_release(bk)
     return 0 if outcome.ok else -1
 

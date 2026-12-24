@@ -17,8 +17,10 @@ window when it ran inside the plugin (Baris, 2026-11-19).
 """
 
 import os
+from html import escape
 
 from . import release_dialog as _rd
+from .binary import RELEASES_PAGE
 
 #: Hyphenation choices, in the order the window lists them. The first value
 #: is not passed to kepubverto at all: the book decides.
@@ -54,12 +56,33 @@ def _exec(window):
     return run()
 
 
-def ask_options(default_path, hyphens, same_as_book):
+def note_html(note):
+    """What the install said, as rich text for a label.
+
+    An update links to kepubverto's release notes. The plugin updates kepubverto by
+    itself, so without the link a user would never hear what changed.
+    """
+    text = escape(note)
+    if note.startswith("updated "):
+        text += ' \u2014 <a href="%s">what\u2019s new</a>' % RELEASES_PAGE
+    return text
+
+
+def _add_note(QtCore, QtWidgets, layout, note):
+    label = QtWidgets.QLabel(note_html(note))
+    label.setTextFormat(_rd._enum(QtCore.Qt, "TextFormat", "RichText"))
+    label.setOpenExternalLinks(True)
+    label.setWordWrap(True)
+    layout.addWidget(label)
+
+
+def ask_options(default_path, hyphens, same_as_book, install_note=None):
     """Ask where to save and how to hyphenate.
 
     Returns `(path, hyphens)`, or None when the user cancelled. `same_as_book`
     is a function that says whether a path is the book open in Sigil; that
     path is refused here, because the book must never be overwritten.
+    `install_note` is what the install said before this run, or None.
     """
     QtCore, QtGui, QtWidgets = _rd._qt()
     _app(QtWidgets)
@@ -71,6 +94,9 @@ def ask_options(default_path, hyphens, same_as_book):
     layout.addWidget(W.QLabel(
         "Convert the book open in Sigil to a KEPUB for Kobo. "
         "The book in Sigil is not changed."))
+
+    if install_note:
+        _add_note(QtCore, W, layout, install_note)
 
     form = W.QFormLayout()
     row = W.QHBoxLayout()
