@@ -195,7 +195,7 @@ epubveri/
 EPUBVERI_BINARY=$(which epubveri) python3 -m unittest discover -s epubveri/tests
 ```
 
-- 101 tests at 0.3.5.
+- 105 tests at 0.3.7.
 - Without `EPUBVERI_BINARY` (or an `epubveri` binary next to the plugin), the
   tests that need one skip.
 - `test_in_sigil.py` drives Sigil's own `launcher.py` and skips when Sigil is
@@ -286,7 +286,7 @@ kepubverto/
 KEPUBVERTO_BINARY=/path/to/kepubverto python3 -m unittest discover -s kepubverto/tests
 ```
 
-37 tests at 0.1.0. Without a binary, the conversion tests skip. The windows
+40 tests at 0.2.0. Without a binary, the conversion tests skip. The windows
 can only be judged in Sigil.
 
 The icon is epubveri for Sigil's sheet with kepubverto for calibre's k (KF
@@ -391,7 +391,7 @@ epubsana/
 EPUBSANA_BINARY=/path/to/epubsana python3 -m unittest discover -s epubsana/tests
 ```
 
-30 tests at 0.1.0. Without Sigil, the `Opf_Parser` and launcher tests skip;
+33 tests at 0.2.0. Without Sigil, the `Opf_Parser` and launcher tests skip;
 without a binary, the tests that run epubsana skip. The windows can only be
 judged in Sigil.
 

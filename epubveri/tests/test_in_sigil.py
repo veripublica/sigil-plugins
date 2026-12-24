@@ -49,6 +49,7 @@ import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from urllib.parse import unquote
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 PLUGIN_DIR = os.path.dirname(TESTS_DIR)
@@ -280,7 +281,9 @@ class LauncherTests(unittest.TestCase):
         rows = self.once.results
         summary = [e for e in rows if e.get("linenumber") == "-1"]
         self.assertEqual(len(summary), 1)
-        self.assertEqual(summary[0].get("bookpath"), " ")
+        # Sigil 2.8.7 percent-encodes the path here and decodes it when it
+        # reads the results; 2.8.6 passed it as it stood.
+        self.assertEqual(unquote(summary[0].get("bookpath")), " ")
         self.assertEqual(summary[0].get("charoffset"), "-1")
         self.assertIn("epubveri", summary[0].get("message"))
         self.assertEqual(rows[0].get("linenumber"), "-1",
