@@ -358,6 +358,10 @@ and the repair is written into Sigil whole, or not at all.
      propose fixes the first plan did not. `_uncovered()` counts those (by fix
      id and files, without the ones left unticked or reverted), and the report
      says to run the plugin again.
+   - It is rare in practice. With Mend on Open set, the default, Sigil 2.8.7
+     mends every XHTML file that is not well formed, or lacks a DOCTYPE, when
+     it opens a book (`ImportEPUB.cpp`). The line needs that setting off, or a
+     file broken in Code View afterwards.
 
 ### Facts about Sigil this rests on
 

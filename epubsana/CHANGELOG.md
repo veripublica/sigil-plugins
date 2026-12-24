@@ -8,7 +8,8 @@ in this repository. The version Sigil shows comes from `plugin.xml`.
 - **The result tells you when a repair uncovered more.** A fatal error, such as
   an undeclared `&nbsp;`, hides other defects from epubsana until it is
   repaired. The result window now says how many more fixes came up, and to run
-  the plugin again to see them. Fixes you left unticked are not counted.
+  the plugin again to see them. Fixes you left unticked are not counted. This
+  is rare in Sigil, which by default mends such files when it opens a book.
 
 ## [0.2.0] — 2026-12-24
 
