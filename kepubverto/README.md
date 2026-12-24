@@ -98,8 +98,8 @@ the version line in the result window names both versions.
 
 ## Licence
 
-GPL-3.0-only ([LICENSE](../LICENSE)). kepubverto itself is AGPL-3.0-only or a
-commercial licence; the plugin runs it as a separate program and ships none
+GPL-3.0-only ([LICENSE](../LICENSE)). kepubverto itself is AGPL-3.0-only;
+the plugin runs it as a separate program and ships none
 of it. The icon's k is drawn from the outline of KF Libron Bold by Nico
 Verbruggen ([libron](https://github.com/nicoverbruggen/libron), SIL Open Font
 License 1.1); no font is included.

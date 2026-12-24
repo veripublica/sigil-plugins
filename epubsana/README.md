@@ -86,6 +86,6 @@ names the epubsana and plugin versions.
 
 ## Licence
 
-GPL-3.0-only ([LICENSE](../LICENSE)). epubsana itself is AGPL-3.0-only or a
-commercial licence; the plugin runs it as a separate program and ships none
+GPL-3.0-only ([LICENSE](../LICENSE)). epubsana itself is AGPL-3.0-only;
+the plugin runs it as a separate program and ships none
 of it.

@@ -12,6 +12,6 @@ plugin reads one folder. `binary.py`, `plugin_release.py` and
 
 It talks to kepubverto as a **subprocess over its documented JSON envelope**,
 and never links it. That keeps the licences apart (kepubverto is
-AGPL-3.0-only OR commercial; this plugin is GPL-3.0-only) and it is why no
+AGPL-3.0-only; this plugin is GPL-3.0-only) and it is why no
 binary is shipped inside the plugin zip.
 """

@@ -12,6 +12,6 @@ is this plugin's own: it carries epubsana's repaired book back into Sigil.
 
 It talks to epubsana as a **subprocess over its documented JSON envelope**,
 and never links it. That keeps the licences apart (epubsana is
-AGPL-3.0-only OR commercial; this plugin is GPL-3.0-only) and it is why no
+AGPL-3.0-only; this plugin is GPL-3.0-only) and it is why no
 binary is shipped inside the plugin zip.
 """

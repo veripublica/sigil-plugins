@@ -28,7 +28,7 @@ What a plugin here does not do:
 - **It does not contain the tool it runs.** It downloads the tool's binary
   from that tool's GitHub release, verifies it against the release's
   `SHA256SUMS.txt`, and runs it as a separate program. No binary is ever
-  shipped in a plugin zip. The tools are AGPL-3.0-only or commercial; the
+  shipped in a plugin zip. The tools are AGPL-3.0-only; the
   plugins are GPL-3.0-only, and running a separate program keeps the two
   apart.
 - **It never judges the book itself.** The verdict and findings are the
