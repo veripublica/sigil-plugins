@@ -415,6 +415,16 @@ class ResultXmlTests(unittest.TestCase):
         _, path = self._roundtrip("x", bookpath="OEBPS/Text/a&b.xhtml")
         self.assertEqual(path, "OEBPS/Text/a&b.xhtml")
 
+    def test_the_path_is_left_to_a_launcher_that_encodes_it(self):
+        class Bk(object):
+            def __init__(self, version):
+                self.launcher_version = lambda: version
+        path = "OEBPS/Text/a&b.xhtml"
+        self.assertEqual(plugin._path_attr(Bk(20261203), path), path)
+        for old in (Bk(20261109), Bk(None), object()):
+            self.assertEqual(plugin._path_attr(old, path),
+                             "OEBPS/Text/a&amp;b.xhtml")
+
     def test_single_quotes_are_left_alone(self):
         # Legal inside a double-quoted attribute, and epubveri uses them far
         # more often than double quotes — escaping them would be noise.

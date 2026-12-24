@@ -3,6 +3,12 @@
 This plugin is versioned independently of the calibre plugin and of epubveri
 itself. The version Sigil shows comes from `plugin.xml`.
 
+## [Unreleased]
+
+- **A finding in a file with `&` in its name leads to that file again in
+  Sigil 2.8.7.** Sigil now encodes the file's path itself, and the plugin's own
+  escaping turned `a&b.xhtml` into `a&amp;b.xhtml`. Older Sigils are as before.
+
 ## [0.3.7] — 2026-12-24
 
 - **When the plugin updates epubveri, it says where to read what changed.**

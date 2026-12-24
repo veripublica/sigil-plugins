@@ -49,6 +49,10 @@ _SIGIL_TYPE = {
 # epubveri reports about the container rather than a file.
 _NO_FILE = " "
 
+#: The launcher of Sigil 2.8.7, the first that percent-encodes a result's
+#: `bookpath` itself (2.8.6 is 20261109). See `_path_attr`.
+_LAUNCHER_ENCODES_PATHS = 20261203
+
 # **Everything is shown by default, and the switches are off-switches.**
 #
 # On the command line `usage` findings and `--advisory` are off by default,
@@ -149,6 +153,22 @@ def _xml_attr(value):
                  .replace("<", "&lt;")
                  .replace(">", "&gt;")
                  .replace('"', "&quot;"))
+
+
+def _path_attr(bk, bookpath):
+    """A `bookpath` as this Sigil's launcher wants it.
+
+    Up to 2.8.6 the launcher put it into the XML as it stood, so it has to be
+    escaped like a message. 2.8.7 percent-encodes it, and Sigil decodes it
+    when it reads the results: escaped first, `a&b.xhtml` came out as
+    `a&amp;b.xhtml`, a file the book does not have. A launcher that does not
+    say its version gets the escaped path, which never breaks the document.
+    """
+    try:
+        encodes = int(bk.launcher_version()) >= _LAUNCHER_ENCODES_PATHS
+    except Exception:                                  # noqa: BLE001
+        encodes = False
+    return bookpath if encodes else _xml_attr(bookpath)
 
 
 def _label(finding):
@@ -901,10 +921,11 @@ def _report(bk, envelope, workdir, show, order=_SORT_DEFAULT):
         offset = _char_offset(workdir, finding.location,
                               finding.line, finding.column, offsets)
         if offset is None:
-            bk.add_result(restype, _xml_attr(bookpath), line, _xml_attr(text))
+            bk.add_result(restype, _path_attr(bk, bookpath), line,
+                          _xml_attr(text))
         else:
-            bk.add_extended_result(restype, _xml_attr(bookpath), line, offset,
-                                   _xml_attr(text))
+            bk.add_extended_result(restype, _path_attr(bk, bookpath), line,
+                                   offset, _xml_attr(text))
         counts["shown"] += 1
     return counts
 

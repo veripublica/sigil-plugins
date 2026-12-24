@@ -195,7 +195,7 @@ epubveri/
 EPUBVERI_BINARY=$(which epubveri) python3 -m unittest discover -s epubveri/tests
 ```
 
-- 105 tests at 0.3.7.
+- 107 tests at 0.3.8.
 - Without `EPUBVERI_BINARY` (or an `epubveri` binary next to the plugin), the
   tests that need one skip.
 - `test_in_sigil.py` drives Sigil's own `launcher.py` and skips when Sigil is

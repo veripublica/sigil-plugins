@@ -142,12 +142,12 @@ class Run(object):
         return list(ET.fromstring(self.xml).iter("validationresult"))
 
 
-def run_in_sigil(sort=None, show=None):
+def run_in_sigil(sort=None, show=None, chapter="ch1.xhtml"):
     """Stage a plugin directory and a book, and run Sigil's launcher over it.
 
     Nothing here is left in the repository: the plugin is *copied* into a
     temporary directory, exactly as installing the zip would, so a run cannot
-    pick up a stray file next to the source.
+    pick up a stray file next to the source. `chapter` renames the chapter.
     """
     fixture = _fixture()
     tmp = tempfile.mkdtemp(prefix="sigil-launch-")
@@ -160,6 +160,8 @@ def run_in_sigil(sort=None, show=None):
             os.makedirs(path)
 
         for name, text in fixture.FILES.items():
+            name = name.replace("ch1.xhtml", chapter)
+            text = text.replace("ch1.xhtml", chapter.replace("&", "&amp;"))
             path = os.path.join(root, *name.split("/"))
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8") as handle:
@@ -258,6 +260,13 @@ class LauncherTests(unittest.TestCase):
                  if e.get("linenumber") != "-1"}
         self.assertIn("OEBPS/Text/ch1.xhtml", paths)
         self.assertNotIn("ch1.xhtml", paths)
+
+    def test_a_file_name_with_an_ampersand_reaches_sigil_whole(self):
+        """Sigil 2.8.7 encodes the path and decodes it again; 2.8.6 did
+        neither. Either way Sigil must end up with the file's own name."""
+        run = run_in_sigil(chapter="a&b.xhtml")
+        paths = {unquote(e.get("bookpath")) for e in run.results}
+        self.assertIn("OEBPS/Text/a&b.xhtml", paths)
 
     def test_charoffset_is_absolute_rather_than_a_column(self):
         """Sigil scrolls to `charoffset` in preference to the line number, so
