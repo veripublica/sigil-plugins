@@ -3,7 +3,7 @@
 This plugin is versioned independently of epubsana and of the other plugins
 in this repository. The version Sigil shows comes from `plugin.xml`.
 
-## [Unreleased]
+## [0.2.1] — 2026-12-28
 
 - **A chapter missing from the manifest can be put back inside Sigil.** When
   the spine lists a chapter whose file is in the book but not in the manifest,
