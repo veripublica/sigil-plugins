@@ -144,7 +144,7 @@ class RecordingBk(object):
         write_tree(destdir, FILES)
 
     def __getattr__(self, name):
-        if name.startswith(("set", "write", "delete")):
+        if name.startswith(("set", "write", "delete", "add")):
             return lambda *a: self.calls.append((name,) + a)
         raise AttributeError(name)
 
@@ -296,6 +296,38 @@ class WritebackTests(unittest.TestCase):
         write_tree(self.after, {"OEBPS/extra.xhtml": "<x/>"})
         with self.assertRaises(writeback.Unmappable):
             writeback.plan(RecordingBk(), self.before, self.after, Opf_Parser)
+
+    def unlist(self, item='    <item id="ch2" href="Text/ch2.xhtml" '
+                          'media-type="application/xhtml+xml"/>\n'):
+        """Take ch2 out of `before`'s manifest; its file stays."""
+        path = os.path.join(self.before, "OEBPS", "content.opf")
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertIn(item, text)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text.replace(item, ""))
+        bk = RecordingBk()
+        bk.bookpath_to_id = lambda p: None if p.endswith("ch2.xhtml") \
+            else IDS.get(p)
+        return bk
+
+    def test_an_unlisted_file_is_put_in_the_manifest_and_never_deleted(self):
+        bk = self.unlist()
+        writeback.apply(writeback.plan(bk, self.before, self.after,
+                                       Opf_Parser))
+        self.assertEqual([c[:3] for c in bk.calls if c[0] == "addbookpath"],
+                         [("addbookpath", "ch2", "OEBPS/Text/ch2.xhtml")])
+        # Sigil deletes after it adds: a delete would lose the chapter.
+        self.assertFalse([c for c in bk.calls if c[0].startswith("delete")])
+
+    def test_a_new_item_for_a_file_already_listed_is_refused(self):
+        self.edit("OEBPS/content.opf", "  </manifest>",
+                  '    <item id="again" href="Text/ch2.xhtml" '
+                  'media-type="application/xhtml+xml"/>\n  </manifest>')
+        bk = RecordingBk()
+        with self.assertRaises(writeback.Unmappable):
+            writeback.plan(bk, self.before, self.after, Opf_Parser)
+        self.assertEqual(bk.calls, [])
 
     def test_verify_names_every_difference(self):
         bk = RecordingBk()

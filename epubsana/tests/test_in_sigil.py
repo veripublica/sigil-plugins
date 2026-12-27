@@ -89,7 +89,7 @@ class Run(object):
                       if e.tag in ("modified", "added", "deleted"))
 
 
-def run_in_sigil(files):
+def run_in_sigil(files, pick=None):
     tmp = tempfile.mkdtemp(prefix="sigil-edit-")
     try:
         root = os.path.join(tmp, "root")
@@ -104,6 +104,18 @@ def run_in_sigil(files):
             shutil.copy2(os.path.join(PLUGIN_DIR, name), target)
         shutil.copytree(os.path.join(PLUGIN_DIR, "client"),
                         os.path.join(target, "client"))
+        if pick is not None:
+            # The launcher shows no window, so the choice a user would make
+            # there is written into the copied plugin.
+            path = os.path.join(target, "plugin.py")
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+            unasked = "[f.index for f in offered if f.auto_safe]"
+            assert text.count(unasked) == 1
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(text.replace(
+                    unasked, "[f.index for f in offered if f.fix_id in %r]"
+                    % (tuple(pick),)))
         binary = os.path.join(target, "epubsana")
         shutil.copy2(_binary(), binary)
         os.chmod(binary, 0o755)
@@ -117,7 +129,8 @@ def run_in_sigil(files):
         with open(os.path.join(out, "sigil.cfg"), "w",
                   encoding="utf-8") as handle:
             handle.write("\n".join([
-                "OEBPS/content.opf", os.path.join(SIGIL, "MacOS"), usrsup,
+                next(n for n in files if n.endswith(".opf")),
+                os.path.join(SIGIL, "MacOS"), usrsup,
                 "en", "en_US", "False", os.path.join(tmp, "book.epub"),
                 "light", "", "detect", "", "InAutomate", "", "", ""]))
 
@@ -135,6 +148,44 @@ def run_in_sigil(files):
         return Run(proc, out_files)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def unlisted_chapter(folder="OEBPS/"):
+    """An EPUB 3 book whose third section is in the spine and in the book but
+    not in the manifest (BeckyEbook, MobileRead 376361 #2)."""
+    page = ('<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n'
+            '<html xmlns="http://www.w3.org/1999/xhtml" '
+            'xmlns:epub="http://www.idpf.org/2007/ops"><head><title>T</title>'
+            '</head><body>%s</body></html>')
+    opf = ('<?xml version="1.0" encoding="utf-8"?>\n'
+           '<package xmlns="http://www.idpf.org/2007/opf" version="3.0" '
+           'unique-identifier="id"><metadata '
+           'xmlns:dc="http://purl.org/dc/elements/1.1/">'
+           '<dc:identifier id="id">urn:uuid:12345678-1234-1234-1234-'
+           '123456789abc</dc:identifier><dc:title>T</dc:title>'
+           '<dc:language>en</dc:language><dc:creator></dc:creator>'
+           '<meta property="dcterms:modified">2020-01-01T00:00:00Z</meta>'
+           '</metadata><manifest><item id="nav" href="nav.xhtml" '
+           'media-type="application/xhtml+xml" properties="nav"/>'
+           '<item id="Section0002.xhtml" href="t/Section0002.xhtml" '
+           'media-type="application/xhtml+xml"/></manifest><spine>'
+           '<itemref idref="Section0002.xhtml"/>'
+           '<itemref idref="Section0003.xhtml"/></spine></package>')
+    container = ('<?xml version="1.0"?>\n<container version="1.0" xmlns="urn:'
+                 'oasis:names:tc:opendocument:xmlns:container"><rootfiles>'
+                 '<rootfile full-path="%scontent.opf" media-type="application/'
+                 'oebps-package+xml"/></rootfiles></container>' % folder)
+    return {
+        "mimetype": "application/epub+zip",
+        "META-INF/container.xml": container,
+        folder + "content.opf": opf,
+        folder + "nav.xhtml": page % (
+            '<nav epub:type="toc"><ol>'
+            '<li><a href="t/Section0002.xhtml">Two</a></li>'
+            '<li><a href="t/Section0003.xhtml">Three</a></li></ol></nav>'),
+        folder + "t/Section0002.xhtml": page % "<p>Section two.</p>",
+        folder + "t/Section0003.xhtml": page % "<p>Section three.</p>",
+    }
 
 
 @unittest.skipIf(SKIP, SKIP or "")
@@ -176,6 +227,32 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(run.result, "success", run.xml[:3000])
         self.assertIn("Applied 1 fix(es)", run.xml)
         self.assertNotIn("Run the plugin again", run.xml)
+
+    def test_an_unlisted_chapter_goes_back_into_the_manifest(self):
+        files = unlisted_chapter()
+        run = run_in_sigil(files, pick=("fix.manifest_item_restore",
+                                        "fix.empty_metadata_element"))
+        self.assertEqual(run.result, "success", run.xml[:3000])
+        self.assertIn("Applied 2 fix(es)", run.xml)
+        changes = [(e.tag, e.get("href")) for e in
+                   ET.fromstring(run.xml).find("changes")]
+        # Added and not deleted: Sigil deletes after it adds, so a deletion
+        # of the same path would lose the chapter.
+        self.assertEqual(changes, [("added", "OEBPS/t/Section0003.xhtml"),
+                                   ("modified", "OEBPS/content.opf")])
+        self.assertEqual(
+            run.out_files["OEBPS/t/Section0003.xhtml"].decode("utf-8"),
+            files["OEBPS/t/Section0003.xhtml"])
+        opf = run.out_files["OEBPS/content.opf"].decode("utf-8")
+        self.assertIn('id="Section0003.xhtml" href="t/Section0003.xhtml"', opf)
+        self.assertLess(opf.index('idref="Section0002.xhtml"'),
+                        opf.index('idref="Section0003.xhtml"'))
+
+    def test_the_same_with_the_package_document_at_the_root(self):
+        run = run_in_sigil(unlisted_chapter(""),
+                           pick=("fix.manifest_item_restore",))
+        self.assertEqual(run.result, "success", run.xml[:3000])
+        self.assertEqual(run.modified, ["content.opf", "t/Section0003.xhtml"])
 
 
 if __name__ == "__main__":

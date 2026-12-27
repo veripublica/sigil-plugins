@@ -336,6 +336,10 @@ and the repair is written into Sigil whole, or not at all.
    difference to a container call:
    - a changed manifest file: `writefile`;
    - a changed non-manifest file: `writeotherfile`;
+   - a new manifest item for a file already in the book but not in the
+     manifest (`fix.manifest_item_restore`): `addbookpath` alone. Never
+     `deleteotherfile` with it: `PluginRunner.cpp` adds first and deletes
+     after, so the chapter would be lost;
    - a removed manifest item: `deletefile`;
    - the OPF, read on both sides by **Sigil's own `opf_parser.Opf_Parser`**:
      `setmetadataxml`, `setspine` / `setspine_epub3`, `setspine_ppd`,
@@ -370,6 +374,10 @@ Measured on Sigil 2.8.6 through its own `launcher.py`:
 - `readfile` returns a plugin-written file from the out folder.
   `copy_book_contents_to` returns `build_opf()` once the OPF is modified. So
   the read-back is what Sigil will hold.
+- A file missing from the manifest is not lost, whatever Sigil's warning on
+  opening ("they will be ignored") suggests. It stays in the book's folder; a
+  plugin sees it through `other_iter`, and `copy_book_contents_to` copies it
+  (KevinH, MobileRead 376361 #6; Sigil 2.8.7).
 - Sigil's `Opf_Parser` reads `text/html` as `application/xhtml+xml`, and
   Sigil rewrites the OPF when it opens a book. So the media-type, href and
   container fixes either never come up or change nothing in Sigil.
@@ -399,7 +407,7 @@ epubsana/
 EPUBSANA_BINARY=/path/to/epubsana python3 -m unittest discover -s epubsana/tests
 ```
 
-39 tests at 0.2.1. Without Sigil, the `Opf_Parser` and launcher tests skip;
+43 tests at 0.2.1. Without Sigil, the `Opf_Parser` and launcher tests skip;
 without a binary, the tests that run epubsana skip. The windows can only be
 judged in Sigil.
 

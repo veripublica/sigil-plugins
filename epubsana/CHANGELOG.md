@@ -5,6 +5,11 @@ in this repository. The version Sigil shows comes from `plugin.xml`.
 
 ## [Unreleased]
 
+- **A chapter missing from the manifest can be put back inside Sigil.** When
+  the spine lists a chapter whose file is in the book but not in the manifest,
+  epubsana offers to restore its manifest item. Until now, choosing that fix
+  made the plugin refuse the whole repair, with the other fixes you had
+  ticked. Thanks to BeckyEbook and KevinH.
 - **The result tells you when a repair uncovered more.** A fatal error, such as
   an undeclared `&nbsp;`, hides other defects from epubsana until it is
   repaired. The result window now says how many more fixes came up, and to run

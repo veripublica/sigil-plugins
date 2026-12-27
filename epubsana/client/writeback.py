@@ -11,6 +11,10 @@ maps each to one of those calls, **or refuses the whole repair**:
 
 * A manifest file whose bytes changed: `writefile(id, bytes)`.
 * A file outside the manifest (`META-INF/…`): `writeotherfile(href, bytes)`.
+* A manifest item for a file the book already holds outside the manifest:
+  `addbookpath(id, path, bytes, media-type)`. **Never with a `deleteotherfile`
+  before it:** Sigil applies a plugin's additions first and its deletions
+  after them, so it would delete the file it has just added.
 * A manifest item that disappeared: `deletefile(id)`, which also drops its
   spine entries.
 * The OPF, compared through **Sigil's own `Opf_Parser`** on both sides, so
@@ -96,7 +100,33 @@ class OpfModel(object):
                 self.guide, self.bindings)
 
 
-def _opf_ops(bk, before, after):
+def _add_ops(bk, before, after, files, epub3):
+    """The calls for the manifest items `after` has and `before` has not.
+
+    `files` is the repaired book. Sigil can list a file that is already in the
+    book; any other new item is refused.
+    """
+    ops = []
+    for mid in sorted(set(after.href) - set(before.href)):
+        path = after.bookpath.get(mid)
+        if path not in files or bk.bookpath_to_id(path) is not None:
+            raise Unmappable("the manifest gains %s" % mid)
+        attrs = (after.properties.get(mid), after.fallback.get(mid),
+                 after.overlay.get(mid))
+        if any(attrs) and not epub3:
+            raise Unmappable("manifest item %s has an EPUB 3 attribute in an "
+                             "EPUB 2 book" % mid)
+        ops.append(Op("add %s to the manifest" % path,
+                      lambda m=mid, p=path, d=_read(files[path]),
+                      t=after.mime.get(mid): bk.addbookpath(m, p, d, t)))
+        if any(attrs):
+            ops.append(Op("manifest attributes of %s" % mid,
+                          lambda m=mid, a=attrs:
+                          bk.set_manifest_epub3_attributes(m, *a)))
+    return ops
+
+
+def _opf_ops(bk, before, after, files):
     """The setter calls that turn the model `before` into `after`."""
     ops = []
     epub3 = not str(before.version).startswith("2")
@@ -106,9 +136,7 @@ def _opf_ops(bk, before, after):
                          "not let a plugin change it"
                          % (before.version, after.version))
 
-    added = sorted(set(after.href) - set(before.href))
-    if added:
-        raise Unmappable("the manifest gains %s" % ", ".join(added))
+    ops.extend(_add_ops(bk, before, after, files, epub3))
     for mid in sorted(set(after.href) & set(before.href)):
         if after.bookpath.get(mid) != before.bookpath.get(mid):
             raise Unmappable("manifest item %s moves to %s"
@@ -199,7 +227,7 @@ def plan(bk, before_dir, after_dir, parser_cls):
         raise Unmappable("the repaired book has no %s" % opf)
     ops.extend(_opf_ops(bk,
                         OpfModel(parser_cls, before[opf], opf),
-                        OpfModel(parser_cls, after[opf], opf)))
+                        OpfModel(parser_cls, after[opf], opf), after))
     return ops
 
 
